@@ -47,7 +47,8 @@ export function TemplatePreview({
       {definition.product === 'digital-card' && (
         <CardViewer
           image={image}
-          pageCount={definition.spec.pageCount}
+          layoutKey={definition.spec.layoutKey}
+          pages={definition.spec.pages}
           aspectRatio={definition.spec.aspectRatio}
           locales={locales}
           content={content}
@@ -64,6 +65,7 @@ export function TemplatePreview({
         <div className="rounded-3xl bg-foreground p-4 text-background md:p-6">
           <AnimatedPreview
             image={image}
+            layoutKey={definition.spec.layoutKey}
             scenes={definition.spec.scenes}
             duration={definition.spec.durationSeconds}
             content={content}
@@ -80,6 +82,7 @@ export function TemplatePreview({
       {definition.product === 'website' && (
         <WebsitePreview
           image={image}
+          layoutKey={definition.spec.layoutKey}
           sections={definition.spec.sections}
           templateName={definition.name}
           slug={definition.slug}
@@ -87,6 +90,10 @@ export function TemplatePreview({
           locale={activeLocale}
           sampleContent
           rsvp={definition.spec.rsvp}
+          paletteColors={palette.colors}
+          light={light}
+          headingFont={fontPair.headingFont}
+          bodyFont={fontPair.bodyFont}
         />
       )}
     </div>

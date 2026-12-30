@@ -1,8 +1,9 @@
 'use client'
 
-import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import { Pause, Play, RotateCcw } from 'lucide-react'
+import { getAnimatedSceneRenderer } from '@/components/layouts/registry'
+import type { AnimatedLayoutKey } from '@/lib/templates/layout-keys'
 import type { InvitationContent } from '@/lib/invitations/model'
 import { getAnimatedSceneText } from '@/lib/invitations/preview-content'
 import { cn } from '@/lib/utils'
@@ -15,6 +16,7 @@ const aspects = [
 
 export function AnimatedPreview({
   image,
+  layoutKey,
   scenes,
   duration,
   content,
@@ -26,6 +28,7 @@ export function AnimatedPreview({
   hasMusic = false,
 }: {
   image: string
+  layoutKey: AnimatedLayoutKey | string
   scenes: string[]
   duration: number
   content: InvitationContent
@@ -39,7 +42,7 @@ export function AnimatedPreview({
   const [playing, setPlaying] = useState(true)
   const [aspect, setAspect] = useState(0)
   const [t, setT] = useState(0)
-  const resetKey = `${image}|${scenes.join(',')}|${duration}`
+  const resetKey = `${image}|${scenes.join(',')}|${duration}|${layoutKey}`
   const [lastResetKey, setLastResetKey] = useState(resetKey)
   if (lastResetKey !== resetKey) {
     setLastResetKey(resetKey)
@@ -48,7 +51,8 @@ export function AnimatedPreview({
   const sceneLen = duration / scenes.length
   const scene = Math.min(scenes.length - 1, Math.floor(t / sceneLen))
   const copy = getAnimatedSceneText(content, scene, locale)
-  const textColor = light ? paletteColors?.[1] : paletteColors?.[2]
+  const ink = light ? paletteColors?.[1] : paletteColors?.[2]
+  const renderScene = getAnimatedSceneRenderer(layoutKey)
 
   useEffect(() => {
     if (!playing) return
@@ -66,28 +70,20 @@ export function AnimatedPreview({
           aspect === 1 && 'max-w-[560px]',
         )}
       >
-        <Image
-          src={image}
-          alt="Animated invitation preview"
-          fill
-          preload
-          loading="eager"
-          sizes="(min-width: 1024px) 50vw, 100vw"
-          className={cn('scale-125 object-cover transition-transform duration-[3000ms]', playing && 'animate-kenburns')}
-        />
-        <div className={cn('absolute inset-0', light ? 'bg-background/10' : 'bg-foreground/20')} />
-        <div
-          key={scene}
-          className={cn(
-            'absolute inset-0 flex flex-col items-center justify-center gap-3 px-10 text-center',
-            light ? 'text-foreground' : 'text-[#f3e6c4]',
-          )}
-          style={{ color: textColor }}
-        >
-          {copy.kicker && <p className="animate-rise text-[11px] tracking-[0.3em] uppercase" style={{ fontFamily: bodyFont }}>{copy.kicker}</p>}
-          <p className="animate-rise font-serif text-5xl italic [animation-delay:200ms]" style={{ fontFamily: headingFont }}>{copy.title}</p>
-          {copy.subtitle && <p className="animate-rise text-xs tracking-[0.2em] uppercase [animation-delay:400ms]" style={{ fontFamily: bodyFont }}>{copy.subtitle}</p>}
-          {copy.detail && <p className="animate-rise text-xs [animation-delay:400ms]" style={{ fontFamily: bodyFont }}>{copy.detail}</p>}
+        <div key={scene} className="absolute inset-0">
+          {renderScene({
+            image,
+            sceneIndex: scene,
+            sceneName: scenes[scene] ?? `Scene ${scene + 1}`,
+            sceneCount: scenes.length,
+            copy,
+            light: Boolean(light),
+            ink,
+            paletteColors: paletteColors ?? [],
+            headingFont,
+            bodyFont,
+            playing,
+          })}
         </div>
 
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 bg-gradient-to-t from-foreground/80 to-transparent p-4 pt-10 text-background">

@@ -1,5 +1,6 @@
 import type { DeliveryEstimate, LinkValidity, MoneyAmount, PackageDefinition, PackageOffer, PackagePurchaseSnapshot, RevisionPolicy } from '@/lib/commerce/model'
 import type { InvitationContent, InvitationProject } from '@/lib/invitations/model'
+import type { AnimatedLayoutKey, CardLayoutKey, CardPageKind, WebsiteLayoutKey } from './layout-keys'
 
 export type TemplateProduct = 'digital-card' | 'animated' | 'website'
 export type TemplateStatus = 'draft' | 'in-review' | 'published' | 'archived'
@@ -139,21 +140,23 @@ export interface TemplateBase {
 }
 
 export interface DigitalCardLayout {
-  layoutKey: 'card-suite-v1'
+  layoutKey: CardLayoutKey
   formats: string[]
   pageCount: number
   aspectRatio: string
+  /** Ordered page composition — length must equal pageCount. */
+  pages: CardPageKind[]
 }
 
 export interface AnimatedLayout {
-  layoutKey: 'scene-sequence-v1'
+  layoutKey: AnimatedLayoutKey
   durationSeconds: number
   scenes: string[]
   hasMusic: boolean
 }
 
 export interface WebsiteLayout {
-  layoutKey: 'invitation-site-v1'
+  layoutKey: WebsiteLayoutKey
   sections: string[]
   rsvp: boolean
   eventCount: number

@@ -1,6 +1,12 @@
 import { z } from 'zod'
 import { packageDefinitionSchema, packageOfferSchema } from '../commerce/schemas.ts'
 import { localeCodeSchema } from '../invitations/schemas.ts'
+import {
+  ANIMATED_LAYOUT_KEYS,
+  CARD_LAYOUT_KEYS,
+  CARD_PAGE_KINDS,
+  WEBSITE_LAYOUT_KEYS,
+} from './layout-keys.ts'
 
 const paletteColorSchema = z.string().regex(/^#[\da-fA-F]{6}$/, 'Color must be a six-digit hexadecimal value.')
 
@@ -229,21 +235,30 @@ const templateBaseSchema = z.strictObject({
 })
 
 const digitalCardLayoutSchema = z.strictObject({
-  layoutKey: z.literal('card-suite-v1'),
+  layoutKey: z.enum(CARD_LAYOUT_KEYS),
   formats: z.array(z.string().min(1)).min(1),
   pageCount: z.number().int().positive(),
   aspectRatio: z.string().regex(/^\d+(?:\.\d+)?:\d+(?:\.\d+)?$/),
+  pages: z.array(z.enum(CARD_PAGE_KINDS)).min(1),
+}).superRefine((layout, context) => {
+  if (layout.pages.length !== layout.pageCount) {
+    context.addIssue({
+      code: 'custom',
+      path: ['pages'],
+      message: `Card page sequence has ${layout.pages.length} entries but pageCount is ${layout.pageCount}.`,
+    })
+  }
 })
 
 const animatedLayoutSchema = z.strictObject({
-  layoutKey: z.literal('scene-sequence-v1'),
+  layoutKey: z.enum(ANIMATED_LAYOUT_KEYS),
   durationSeconds: z.number().int().positive(),
   scenes: z.array(z.string().min(1)).min(1),
   hasMusic: z.boolean(),
 })
 
 const websiteLayoutSchema = z.strictObject({
-  layoutKey: z.literal('invitation-site-v1'),
+  layoutKey: z.enum(WEBSITE_LAYOUT_KEYS),
   sections: z.array(z.string().min(1)).min(1),
   rsvp: z.boolean(),
   eventCount: z.number().int().nonnegative(),
@@ -268,9 +283,9 @@ export const templateDefinitionSchema = z.discriminatedUnion('product', [
 ])
 
 export const layoutReferenceSchema = z.discriminatedUnion('product', [
-  z.strictObject({ product: z.literal('digital-card'), layoutKey: z.literal('card-suite-v1') }),
-  z.strictObject({ product: z.literal('animated'), layoutKey: z.literal('scene-sequence-v1') }),
-  z.strictObject({ product: z.literal('website'), layoutKey: z.literal('invitation-site-v1') }),
+  z.strictObject({ product: z.literal('digital-card'), layoutKey: z.enum(CARD_LAYOUT_KEYS) }),
+  z.strictObject({ product: z.literal('animated'), layoutKey: z.enum(ANIMATED_LAYOUT_KEYS) }),
+  z.strictObject({ product: z.literal('website'), layoutKey: z.enum(WEBSITE_LAYOUT_KEYS) }),
 ])
 
 export const templateFamilySchema = z.strictObject({

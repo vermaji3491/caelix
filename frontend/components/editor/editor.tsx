@@ -843,7 +843,8 @@ export function Editor({
             <div className="w-full max-w-3xl">
               <CardViewer
                 image={cardImage}
-                pageCount={template.spec.pageCount}
+                layoutKey={template.spec.layoutKey}
+                pages={template.spec.pages}
                 aspectRatio={template.spec.aspectRatio}
                 locales={previewLocalesForTemplate}
                 content={content}
@@ -860,6 +861,7 @@ export function Editor({
             <div className="w-full max-w-3xl rounded-3xl bg-foreground p-4 text-background md:p-6">
               <AnimatedPreview
                 image={image}
+                layoutKey={template.spec.layoutKey}
                 scenes={template.spec.scenes}
                 duration={template.spec.durationSeconds}
                 content={content}
@@ -876,6 +878,7 @@ export function Editor({
             <div className="w-full max-w-4xl">
               <WebsitePreview
                 image={image}
+                layoutKey={template.spec.layoutKey}
                 sections={selectedSections}
                 templateName={template.name}
                 slug={template.slug}
@@ -883,6 +886,10 @@ export function Editor({
                 locale={previewLocale}
                 sampleContent={false}
                 rsvp={template.spec.rsvp}
+                paletteColors={selectedPalette.colors}
+                light={light}
+                headingFont={selectedFontPair.headingFont}
+                bodyFont={selectedFontPair.bodyFont}
               />
             </div>
           )}

@@ -1,6 +1,7 @@
 import { majorUnitsFromMoney, moneyFromMajorUnits } from '../commerce/money.ts'
 import type { PackageOffer } from '@/lib/commerce/model'
 import type { Culture, Language, Occasion, Style, Template } from '@/lib/types'
+import type { AnimatedLayoutKey, CardLayoutKey, CardPageKind, WebsiteLayoutKey } from './layout-keys'
 import type { CustomizationField, CustomizationItemField, TemplateDefinition, TemplateLocale } from './model'
 
 const localeByLanguage: Record<Language, string> = {
@@ -63,6 +64,31 @@ const fontPairByFamily: Record<string, string> = {
   'family-toran-doorway': 'font-traditional-editorial',
   'family-genda-mehndi': 'font-festive-serif',
   'family-midnight-deco': 'font-art-deco',
+}
+
+/** Template-specific layout compositions, keyed by slug. */
+const cardLayoutBySlug: Record<string, { layoutKey: CardLayoutKey; pages: CardPageKind[] }> = {
+  'jharokha-emerald': { layoutKey: 'card-palace-arch', pages: ['cover', 'celebration', 'venue', 'message'] },
+  'thoranam-kanchi': { layoutKey: 'card-silk-border', pages: ['cover', 'celebration', 'blessing'] },
+  'olive-grove': { layoutKey: 'card-editorial-minimal', pages: ['cover', 'details'] },
+  'toran-griha-pravesh': { layoutKey: 'card-doorway-blessing', pages: ['cover', 'details'] },
+  'noir-laurel': { layoutKey: 'card-noir-grid', pages: ['cover', 'agenda'] },
+}
+
+const animatedLayoutBySlug: Record<string, AnimatedLayoutKey> = {
+  'genda-phool-mehndi': 'anim-marigold-bloom',
+  'jharokha-reveal': 'anim-palace-reveal',
+  'midnight-deco': 'anim-deco-fan',
+  'skyward-first-birthday': 'anim-skyward-balloons',
+  'kalash-blessings': 'anim-diya-doorway',
+}
+
+const websiteLayoutBySlug: Record<string, WebsiteLayoutKey> = {
+  'udaipur-palace': 'site-palace-journal',
+  'kanchi-silk': 'site-silk-muhurtham',
+  'garden-vows': 'site-garden-editorial',
+  'sangeet-nights': 'site-festive-lineup',
+  'midnight-soiree': 'site-deco-soiree',
 }
 
 function createCustomizationFields(
@@ -225,6 +251,12 @@ export function legacyTemplateToDefinition(template: Template): TemplateDefiniti
     rank: template.rank,
   }
 
+  const cardLayout = cardLayoutBySlug[template.slug]
+  const defaultCardPages: CardPageKind[] = ['cover', 'celebration', 'venue', 'message']
+  const cardPages = cardLayout && cardLayout.pages.length === template.digital?.pages
+    ? cardLayout.pages
+    : Array.from({ length: template.digital?.pages ?? 1 }, (_, index) => defaultCardPages[index % defaultCardPages.length])
+
   switch (template.product) {
     case 'digital-card':
       if (!template.digital || template.animated || template.website) {
@@ -234,10 +266,11 @@ export function legacyTemplateToDefinition(template: Template): TemplateDefiniti
         ...common,
         product: 'digital-card',
         spec: {
-          layoutKey: 'card-suite-v1',
+          layoutKey: cardLayout?.layoutKey ?? 'card-suite-v1',
           formats: [...template.digital.formats],
           pageCount: template.digital.pages,
           aspectRatio: template.digital.aspect,
+          pages: cardPages,
         },
       }
     case 'animated':
@@ -248,7 +281,7 @@ export function legacyTemplateToDefinition(template: Template): TemplateDefiniti
         ...common,
         product: 'animated',
         spec: {
-          layoutKey: 'scene-sequence-v1',
+          layoutKey: animatedLayoutBySlug[template.slug] ?? 'scene-sequence-v1',
           durationSeconds: template.animated.durationSec,
           scenes: [...template.animated.scenes],
           hasMusic: template.animated.music,
@@ -262,7 +295,7 @@ export function legacyTemplateToDefinition(template: Template): TemplateDefiniti
         ...common,
         product: 'website',
         spec: {
-          layoutKey: 'invitation-site-v1',
+          layoutKey: websiteLayoutBySlug[template.slug] ?? 'invitation-site-v1',
           sections: [...template.website.sections],
           rsvp: template.website.rsvp,
           eventCount: template.website.events,

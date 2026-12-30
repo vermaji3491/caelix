@@ -47,9 +47,9 @@ export function PreviewControls({
         ))}
       </div>
 
-      <label className="flex items-center gap-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+      <label className="flex min-w-0 max-w-full items-center gap-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
         Type
-        <select value={fontPairId} onChange={(event) => onFontPairChange(event.target.value)} className={controlClass}>
+        <select value={fontPairId} onChange={(event) => onFontPairChange(event.target.value)} className={cn(controlClass, 'min-w-0 max-w-full flex-1 sm:max-w-none sm:flex-none')}>
           {template.theme.fontPairs.map((pair) => (
             <option key={pair.id} value={pair.id}>{pair.headingFont} + {pair.bodyFont}</option>
           ))}
@@ -57,9 +57,9 @@ export function PreviewControls({
       </label>
 
       {locales.length > 1 && (
-        <label className="flex items-center gap-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        <label className="flex min-w-0 max-w-full items-center gap-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
           Language
-          <select value={locale} onChange={(event) => onLocaleChange(event.target.value)} className={controlClass}>
+          <select value={locale} onChange={(event) => onLocaleChange(event.target.value)} className={cn(controlClass, 'min-w-0 max-w-full flex-1 sm:max-w-none sm:flex-none')}>
             {locales.map((code) => (
               <option key={code} value={code}>{previewLocaleName(code)}</option>
             ))}

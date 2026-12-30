@@ -1,14 +1,16 @@
 'use client'
 
-import Image from 'next/image'
 import { useState } from 'react'
 import { Monitor, Smartphone } from 'lucide-react'
+import { getWebsiteSectionRenderer } from '@/components/layouts/registry'
+import type { WebsiteLayoutKey } from '@/lib/templates/layout-keys'
 import type { InvitationContent } from '@/lib/invitations/model'
-import { getWebsitePreviewContent } from '@/lib/invitations/preview-content'
+import { getWebsitePreviewContent, websiteSectionKind } from '@/lib/invitations/preview-content'
 import { cn } from '@/lib/utils'
 
 export function WebsitePreview({
   image,
+  layoutKey,
   sections,
   templateName,
   slug,
@@ -16,8 +18,13 @@ export function WebsitePreview({
   locale,
   sampleContent = true,
   rsvp = true,
+  paletteColors,
+  light,
+  headingFont,
+  bodyFont,
 }: {
   image: string
+  layoutKey: WebsiteLayoutKey | string
   sections: string[]
   templateName: string
   slug: string
@@ -25,15 +32,18 @@ export function WebsitePreview({
   locale: string
   sampleContent?: boolean
   rsvp?: boolean
+  paletteColors?: string[]
+  light?: boolean
+  headingFont?: string
+  bodyFont?: string
 }) {
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop')
   const [active, setActive] = useState(0)
   const activeIndex = Math.min(active, Math.max(sections.length - 1, 0))
   const activeSection = sections[activeIndex] ?? sections[0] ?? 'Cover'
-  const eventSection = /event|schedule|muhurtham|line-up/i.test(activeSection)
-  const rsvpSection = /rsvp/i.test(activeSection)
+  const kind = websiteSectionKind(activeSection)
   const preview = getWebsitePreviewContent(content, locale)
-  const coverPhoto = preview.photos[0]
+  const renderSection = getWebsiteSectionRenderer(layoutKey)
 
   return (
     <div id="website-preview" className="flex flex-col gap-5">
@@ -78,25 +88,7 @@ export function WebsitePreview({
             </div>
           )}
           <div className={cn('no-scrollbar overflow-y-auto', device === 'desktop' ? 'h-[460px]' : 'h-[560px]')}>
-            <div className="relative aspect-[16/10]">
-            <Image
-              src={image}
-              alt={coverPhoto?.alt[locale] ?? coverPhoto?.alt[content.defaultLocale] ?? ''}
-              fill
-              preload
-              loading="eager"
-              sizes="(min-width: 1024px) 896px, (min-width: 768px) 704px, 90vw"
-              className="object-cover"
-            />
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-foreground/45 text-center text-background">
-              <p className="text-[10px] tracking-[0.35em] uppercase">Invitation preview</p>
-              <p className={cn('font-serif italic', device === 'desktop' ? 'text-5xl' : 'text-4xl')}>{preview.hosts || 'Your hosts'}</p>
-              <p className="text-xs tracking-[0.2em] uppercase">
-                {sampleContent ? 'Template preview · sample content' : 'Live preview · not saved'}
-              </p>
-              </div>
-            </div>
-            <nav aria-label="Sample website sections" className="no-scrollbar sticky top-0 flex gap-4 overflow-x-auto border-b bg-background/95 px-4 py-3 text-xs backdrop-blur">
+            <nav aria-label="Sample website sections" className="no-scrollbar sticky top-0 z-10 flex gap-4 overflow-x-auto border-b bg-background/95 px-4 py-3 text-xs backdrop-blur">
               {sections.map((s, i) => (
                 <button
                   key={s}
@@ -113,44 +105,24 @@ export function WebsitePreview({
               role="region"
               aria-live="polite"
               aria-label={`${activeSection} preview`}
-              className="min-h-48 p-5"
+              className="min-h-48"
             >
-              <p className="mb-3 text-xs tracking-[0.2em] text-muted-foreground uppercase">{activeSection}</p>
-              {eventSection ? (
-                <>
-                  <p className="mb-4 text-sm text-muted-foreground">
-                    {preview.events.length} {preview.events.length === 1 ? 'event' : 'events'} in this invitation.
-                  </p>
-                  <div className={cn('grid gap-3', device === 'desktop' ? 'grid-cols-3' : 'grid-cols-1')}>
-                    {preview.events.map((event) => (
-                      <div key={event.id} className="rounded-xl border p-4">
-                        <p className="font-serif text-2xl">{event.title}</p>
-                        <p className="mt-1 text-xs text-muted-foreground">{event.dateTime}</p>
-                        {event.venue && <p className="mt-1 text-sm">{event.venue}</p>}
-                        {event.address && <p className="text-xs text-muted-foreground">{event.address}</p>}
-                        {event.description && <p className="mt-2 text-sm">{event.description}</p>}
-                        {event.mapUrl && <a className="mt-2 inline-block text-xs text-primary underline" href={event.mapUrl} target="_blank" rel="noreferrer">Map</a>}
-                      </div>
-                    ))}
-                  </div>
-                </>
-              ) : (
-                <div className="flex min-h-32 flex-col items-center justify-center gap-3 rounded-xl border bg-card p-5 text-center">
-                  {activeSection.toLowerCase().includes('gallery') && preview.photos.length > 0 ? (
-                    <div className="grid grid-cols-2 gap-2">
-                      {preview.photos.map((photo) => (
-                        <div key={photo.id} className="relative aspect-square overflow-hidden rounded-lg">
-                          <Image src={photo.src} alt={photo.alt[locale] ?? photo.alt[content.defaultLocale] ?? ''} fill sizes="160px" className="object-cover" />
-                        </div>
-                      ))}
-                    </div>
-                  ) : <p className="font-serif text-2xl">{preview.hosts || 'Your invitation'}</p>}
-                  <p className="max-w-sm text-sm text-muted-foreground">
-                    {activeSection.toLowerCase().includes('gallery') ? '' : preview.message || (sampleContent ? 'Sample invitation content.' : 'Invitation message')}
-                  </p>
-                  {rsvpSection && rsvp && <span className="rounded-full bg-secondary px-4 py-1.5 text-xs">RSVP preview · responses are not saved</span>}
-                </div>
-              )}
+              {renderSection({
+                section: activeSection,
+                kind,
+                preview,
+                content,
+                locale,
+                device,
+                rsvp,
+                sampleContent,
+                image,
+                paletteColors: paletteColors ?? [],
+                light: Boolean(light),
+                headingFont,
+                bodyFont,
+                templateName,
+              })}
             </div>
           </div>
         </div>
