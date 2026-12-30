@@ -24,8 +24,10 @@ export function DigitalCardDetail({
       <Container className="flex flex-col gap-8 pt-6 pb-16 md:pt-10">
         <Breadcrumbs template={template} />
         <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
-          <TemplatePreview definition={definition} />
-          <div className="flex flex-col gap-6 lg:sticky lg:top-28 lg:self-start">
+          <div className="min-w-0">
+            <TemplatePreview definition={definition} />
+          </div>
+          <div className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-28 lg:self-start">
             <div className="flex flex-col gap-3">
               <Eyebrow>Digital card · {definition.spec.pageCount}-page suite</Eyebrow>
               <h1 className="text-5xl leading-none font-medium md:text-6xl">{template.name}</h1>

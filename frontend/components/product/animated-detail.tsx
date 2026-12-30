@@ -19,8 +19,10 @@ export function AnimatedDetail({
         <Container className="flex flex-col gap-8 pt-6 pb-16 md:pt-10">
           <Breadcrumbs template={template} inverse />
           <div className="grid items-start gap-12 lg:grid-cols-[1.3fr_1fr]">
-            <TemplatePreview definition={definition} />
-            <div className="flex flex-col gap-6">
+            <div className="min-w-0">
+              <TemplatePreview definition={definition} />
+            </div>
+            <div className="flex min-w-0 flex-col gap-6">
               <div className="flex flex-col gap-3">
                 <Eyebrow className="text-gold">Animated invitation · {spec.durationSeconds} seconds</Eyebrow>
                 <h1 className="text-5xl leading-none font-medium md:text-6xl">{template.name}</h1>
@@ -35,7 +37,7 @@ export function AnimatedDetail({
       </section>
 
       <Container className="grid gap-12 py-16 md:py-20 lg:grid-cols-[1.3fr_1fr]">
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
           <h2 className="text-4xl font-medium">Scene by scene</h2>
           <ol className="flex flex-col">
             {spec.scenes.map((s, i) => (
@@ -49,7 +51,7 @@ export function AnimatedDetail({
             ))}
           </ol>
         </div>
-        <div className="flex flex-col gap-4 rounded-3xl border bg-card p-7">
+        <div className="flex min-w-0 flex-col gap-4 rounded-3xl border bg-card p-7">
           <Music2 className="size-6 text-gold" aria-hidden="true" />
           <h2 className="text-3xl font-medium">Music, licensed</h2>
           <p className="leading-relaxed text-muted-foreground">

@@ -41,10 +41,12 @@ export function WebsiteDetail({
           )}
         </div>
 
-        <TemplatePreview definition={definition} />
+        <div className="min-w-0">
+          <TemplatePreview definition={definition} />
+        </div>
 
         <div className="grid gap-12 pt-6 lg:grid-cols-[1fr_1fr]">
-          <div className="flex flex-col gap-6">
+          <div className="flex min-w-0 flex-col gap-6">
             <h2 className="text-4xl font-medium">Everything guests need, on one link.</h2>
             <ul className="grid gap-5 sm:grid-cols-2">
               {capabilities.map(({ icon: Icon, title, body }) => (
@@ -60,7 +62,7 @@ export function WebsiteDetail({
               <FeatureList items={spec.sections} />
             </div>
           </div>
-          <div className="flex flex-col gap-6 rounded-3xl border bg-card p-7 shadow-soft lg:sticky lg:top-28 lg:self-start">
+          <div className="flex min-w-0 flex-col gap-6 rounded-3xl border bg-card p-7 shadow-soft lg:sticky lg:top-28 lg:self-start">
             <PurchaseBox template={template} cta="Build my website" />
             <TemplateMeta template={template} />
             <FeatureList items={[...template.features, 'Hosted for 12 months']} />
